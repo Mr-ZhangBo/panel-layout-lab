@@ -1,0 +1,41 @@
+---
+title: Build a portrait proof sheet
+description: Make a cover with six variations, compare the crops and check a four-panel export.
+---
+
+Open [Panel Layout Lab](https://createforge-panel-lab.onrender.com/) and choose **Cover + six**. Put the reference portrait in the wide top panel and six variations underneath it. You can spot changes to the lighting or framing at a glance.
+
+The calculator produces guides. Place the photographs in your own editor. No images are sent to the calculator.
+
+## Set up a colour comparison
+
+1. Set **Canvas size** to **Feed**, 1080 × 1350 pixels. Use a margin of 36 and a gutter of 18.
+2. Select panel 1 in **Panel bounds**. The cover starts at (36, 36) and measures 1008 × 630 pixels.
+3. Select panel 2. The first comparison starts at (36, 684) and measures 324 × 306. The second row of comparisons begins at Y = 1008.
+4. Enable **Show 9∶16 fit guides**, then choose **Save SVG**. Import the outline at its original size on a locked layer above your images. Hide the layer before delivery.
+
+For example, use the still-image mode of our [hair colour preview](https://createforgeai.com/tools/hair-dye-filter) to compare six shades against the same source. Align the hairline and the eyes. If the reference background changes brightness between panels, the colour comparison may be misleading.
+
+The solid outlines mark the full panels. The dashed rectangle in panel 2 is 172 × 306. It shows how a tall image fits without cropping. On a wide cover that same kind of image leaves space on either side. Use that space for a caption or choose a wider reference.
+
+## Check a detail at two scales
+
+Switch to **Four slides** and keep the same canvas and spacing. For an eye study, put the full portrait and its detail side by side. Use the bottom row to repeat the pair with a different lighting setup. If you use our [eye close-up options](https://createforgeai.com/tools/eye-close-up-ai), compare like with like. A monochrome single eye and a warm two-eye portrait differ in framing as well as colour.
+
+Select **Save CSV**. Check panel 4 against these two rectangles.
+
+| Bounds | X | Y | Width | Height |
+| --- | --- | --- | --- | --- |
+| Full panel | 549 | 684 | 495 | 630 |
+| Portrait fit | 619 | 684 | 354 | 630 |
+
+The fit leaves 70 pixels on the left and 71 on the right. A 141-pixel remainder cannot be split evenly. The extra pixel goes on the right, so shifting the guide one pixel left would make the imbalance worse.
+
+## Check the export
+
+- Count four rows of data for **Four slides** or seven for either of the other layouts. The first line of a CSV contains headings.
+- Coordinates start at the top left. The last pixel of panel 4 in the four-slide example is (1043, 1313). A crop API with exclusive end coordinates expects (1044, 1314).
+- The CSV always includes both rectangles. If the dashed lines are missing from the SVG, turn on the fit guides and export it again.
+- If the editor scales the SVG to fit a viewport, reset the imported width and height to the canvas dimensions before checking the margin.
+
+Panel Layout Lab is a free browser utility by the team behind CreateForge AI. The two optional portrait tools require sign-in and credits. This guide was prepared with AI assistance. The coordinates were checked against the calculator's exported values.
