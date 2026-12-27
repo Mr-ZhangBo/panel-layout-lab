@@ -1,0 +1,12 @@
+{
+  "name": "Panel Layout Lab",
+  "description": "Build portrait proof sheets and check the exported crop guides.",
+  "sidebar": [
+    {
+      "group": "Field guide",
+      "pages": [
+        { "title": "Portrait proofs", "href": "/" }
+      ]
+    }
+  ]
+}
