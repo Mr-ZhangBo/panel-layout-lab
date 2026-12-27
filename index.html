@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Plan a seven-pose layout, a cover with six details, or a four-frame contact sheet. Calculate integer crop rectangles and export SVG guides or a CSV.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; img-src 'self' data:">
+  <title>Panel Layout Lab · Contact sheet calculator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="layout.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="frame bar">
+  <div class="wordmark"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ef572d" d="M0 0h15v15H0zM17 0h15v15H17zM0 17h15v15H0z"/><circle cx="24.5" cy="24.5" r="7.5" fill="currentColor"/></svg>Panel Layout Lab</div>
+  <a href="#notes" class="quiet">How to use ↓</a>
+</div></header>
+<main class="frame">
+  <div class="intro"><div><h1>Contact sheet calculator</h1>
+    <p>Choose a layout, check the crop and export exact pixel guides.</p></div>
+    <div class="actions"><button id="csv">Save CSV</button><button class="ink" id="svg">Save SVG <span aria-hidden="true">↓</span></button></div>
+  </div>
+  <div class="desk">
+    <section class="settings">
+      <div class="row"><h2>Layout</h2><button class="link" id="reset">Reset</button></div>
+      <div id="layouts" role="group" aria-label="Layout">
+        <button data-layout="rows" aria-pressed="true"><svg viewBox="0 0 28 32" aria-hidden="true"><path d="M0 0h8v9H0zM10 0h8v9h-8zM20 0h8v9h-8zM0 11h13v9H0zM15 11h13v9H15zM0 22h13v10H0zM15 22h13v10H15z"/></svg>Seven poses</button>
+        <button data-layout="cover" aria-pressed="false"><svg viewBox="0 0 28 32" aria-hidden="true"><path d="M0 0h28v14H0zM0 16h8v7H0zM10 16h8v7h-8zM20 16h8v7h-8zM0 25h8v7H0zM10 25h8v7h-8zM20 25h8v7h-8z"/></svg>Cover + six</button>
+        <button data-layout="proof" aria-pressed="false"><svg viewBox="0 0 28 32" aria-hidden="true"><path d="M0 0h13v15H0zM15 0h13v15H15zM0 17h13v15H0zM15 17h13v15H15z"/></svg>Four slides</button>
+      </div>
+      <div class="split"></div>
+      <label for="preset">Canvas size</label>
+      <select id="preset"><option value="1080x1920">Portrait · 9 × 16</option><option value="1080x1350">Feed · 4 × 5</option><option value="1080x1080">Square · 1 × 1</option><option value="1920x1080">Landscape · 16 × 9</option><option value="custom">Custom size</option></select>
+      <div class="pair">
+        <label>Width <input type="number" inputmode="numeric" id="width" min="240" max="16384" value="1080"></label>
+        <label>Height <input type="number" inputmode="numeric" id="height" min="240" max="16384" value="1920"></label>
+        <label>Margin <input type="number" inputmode="numeric" id="margin" min="0" max="4096" value="36"></label>
+        <label>Gutter <input type="number" inputmode="numeric" id="gap" min="0" max="4096" value="18"></label>
+      </div>
+      <label class="toggle"><input type="checkbox" id="inset"> Show 9∶16 fit guides</label>
+      <p id="validation" role="alert"></p>
+    </section>
+    <section class="canvas" aria-label="Sheet preview">
+      <div class="row"><h2 id="dimensions">Preview</h2><span class="mono">PX</span></div>
+      <div class="paper"><svg id="art" role="img" aria-label="Scaled panel diagram"></svg></div>
+      <div class="legend"><span class="swatch"></span><span id="selected">Select a panel</span></div>
+    </section>
+    <section class="results">
+      <div class="row"><h2>Panel bounds</h2><span class="mono">PX</span></div>
+      <p>Select a row to inspect its frame.</p>
+      <table aria-label="Coordinates from the upper left"><thead><tr><th scope="col">ID</th><th scope="col">X</th><th scope="col">Y</th><th scope="col">W</th><th scope="col">H</th></tr></thead><tbody id="numbers"></tbody></table>
+      <div class="detail" aria-live="polite"><h3 id="fitTitle">Portrait fit</h3><p id="fitNote"></p></div>
+    </section>
+  </div>
+  <section id="notes">
+   <h2>From layout to edit</h2>
+   <div class="examples">
+    <article><h3>Seven poses on one sheet</h3><p>At 1080 × 1920 with a 36 px margin and 18 px gutters, the top three frames are 324 × 604 px each. The middle pair is wider at 495 × 604 px. Put wider gestures in the lower rows.</p><p>If you start with the <a href="https://createforgeai.com/tools/7-pose-ai">seven-pose lookbook</a>, inspect the spacing before cutting. Its output is one image. Generated figures can cross a guide.</p></article>
+    <article><h3>Proof four separate slides</h3><p>Choose Four slides and enable fit guides. Place each original inside the dashed area and compare eye lines and caption positions. Keep the full-size source files for delivery.</p><p>For a <a href="https://createforgeai.com/tools/perdon-trend">four-slide edit sequence</a>, place the original last. Follow the changing background, outfit and styling in reading order. Use an unedited final frame to catch drift.</p></article>
+   </div>
+   <details><summary>How are the bounds calculated?</summary><p>All values use the top-left corner as the origin. X and Y are inclusive. The right and bottom edges are X + W and Y + H, both exclusive. We subtract margins and gutters, then round cumulative boundaries. Neighbouring tracks differ by at most one pixel.</p><p>The cover spans the top two of four rows. The fit guide centres a 9∶16 rectangle inside each panel, rounding to the nearest whole pixel and keeping at least one pixel on each side. The CSV includes both sets of bounds. The SVG contains editable outlines on a transparent canvas.</p></details>
+  </section>
+</main>
+<footer class="frame">An independent layout utility by the team behind CreateForge AI. Built with AI assistance. The linked tools require sign-in and use credits. This calculator runs locally and never requests a photo.</footer>
+</body>
+</html>
